@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dorset Stour Barbel Analyser</title>
+<style>
+:root{--bg:#f3f6f4;--panel:#fff;--ink:#172b25;--muted:#60716a;--line:#dce5df;--green:#176b4d;--green2:#e2f3e9;--amber:#a35a00;--amberbg:#fff1d9;--red:#a22f36;--shadow:0 8px 28px #173a2810}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(125deg,#103c30,#1d7150);color:white;padding:28px max(18px,calc((100vw - 1180px)/2)) 26px}
+header .eyebrow{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;opacity:.8;font-weight:700}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:.35rem 0 .6rem}
+header p{max-width:760px;margin:0;color:#e2f3e9}
+main{max-width:1180px;margin:22px auto;padding:0 16px 44px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);margin-bottom:16px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}label{font-size:.78rem;font-weight:750;color:var(--muted)}
+select,input,textarea{font:inherit;color:var(--ink);border:1px solid #c8d5cd;background:white;border-radius:9px;padding:10px;width:100%;min-width:0}
+button{font:inherit;font-weight:750;border:0;border-radius:9px;padding:11px 15px;cursor:pointer;background:var(--green);color:white}
+button.secondary{background:#eaf1ed;color:var(--ink);border:1px solid var(--line)}button.danger{background:#f9e8e8;color:#85232b}
+.status{font-size:.83rem;color:var(--muted);margin:8px 2px 15px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:var(--shadow);min-width:0}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}
+.card h2{font-size:1.02rem;margin:0 0 13px;display:flex;align-items:center;justify-content:space-between;gap:10px}.card-title-text{min-width:0}.collapse-toggle{flex:0 0 auto;font-size:.76rem;padding:6px 9px;background:#eaf1ed;color:var(--ink);border:1px solid var(--line)}.card-content{min-width:0}.map-frame{width:100%;height:340px;border:1px solid var(--line);border-radius:11px;display:block;background:#f7faf8}.sub{font-size:.82rem;color:var(--muted);margin-top:-7px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:#f7faf8;border:1px solid var(--line);border-radius:11px;padding:13px;min-width:0}
+.kpi .name{font-size:.77rem;color:var(--muted);font-weight:700}.kpi .value{font-size:1.55rem;font-weight:800;letter-spacing:-.04em;margin:4px 0}.kpi .detail{font-size:.76rem;color:var(--muted)}
+ .wind-value{display:flex;align-items:center;gap:10px}.wind-arrow{display:inline-block;color:var(--green);font-size:1.8rem;line-height:1;transform:rotate(180deg);transform-origin:center;transition:transform .2s ease;text-shadow:0 1px 1px #0001}
+.scoreline{display:flex;gap:14px;align-items:center}.score{width:86px;height:86px;flex:0 0 86px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) var(--score,0%),#e6ece8 0);position:relative}
+.score:after{content:"";position:absolute;inset:8px;border-radius:50%;background:white}.score b{position:relative;z-index:1;font-size:1.55rem}.scoretext{font-size:.88rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.75rem;font-weight:750;padding:4px 8px;border-radius:999px;background:var(--green2);color:var(--green)}.pill.warn{background:var(--amberbg);color:var(--amber)}.pill.neutral{background:#edf1ef;color:#51625a}
+ul.clean{padding-left:18px;margin:8px 0}ul.clean li{margin:5px 0}
+.chart{width:100%;height:210px;display:block}.chart text{font-family:inherit;fill:var(--muted);font-size:10px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+table{width:100%;border-collapse:collapse;font-size:.86rem}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow:auto}.note{background:#f4f8f5;border-left:3px solid var(--green);padding:10px 12px;border-radius:5px;font-size:.84rem;color:#42574d}
+.warning{background:var(--amberbg);border-left:3px solid #d68a20;padding:10px 12px;border-radius:5px;font-size:.84rem;color:#744500}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}.tab{background:#eaf1ed;color:var(--ink)}.tab.active{background:var(--green);color:white}
+.hidden{display:none!important}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.formgrid .wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+footer{font-size:.78rem;color:var(--muted);margin-top:18px;line-height:1.6}
+@media(max-width:760px){.span8,.span7,.span6,.span5,.span4{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .field{min-width:135px}}
+@media(max-width:420px){.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.scoreline{align-items:flex-start}.kpi .value{font-size:1.3rem}}
+
+/* Compact, translucent Leaflet layer switcher so it obscures less of the map */
+.leaflet-control-layers{background:rgba(255,255,255,.68)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border:1px solid rgba(65,85,73,.28)!important;border-radius:9px!important;box-shadow:0 2px 10px rgba(0,0,0,.13)!important;color:#172b25;font-size:12px;line-height:1.25}
+.leaflet-control-layers-expanded{padding:6px 8px!important}
+.leaflet-control-layers-list{margin-bottom:0!important}
+.leaflet-control-layers-separator{margin:5px -2px!important;border-top-color:rgba(65,85,73,.2)!important}
+.leaflet-control-layers label{font-size:12px;font-weight:650;color:#172b25;margin:2px 0;cursor:pointer}
+.leaflet-control-layers input{width:auto;min-width:0;padding:0;margin:0 5px 0 0;vertical-align:middle}
+.leaflet-control-layers-toggle{width:30px!important;height:30px!important;background-size:18px 18px!important;opacity:.86}
+@media(max-width:600px){.leaflet-control-layers-expanded{padding:5px 6px!important}.leaflet-control-layers label{font-size:11px}.leaflet-control-layers{max-width:145px}}
+
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+</head>
+<body>
+<header><div class="eyebrow">Field notebook · Dorset, England</div><h1>Dorset Stour Barbel Analyser</h1><p>Combine weather, wind, river gauges, lunar timing and your own catch log. Get a practical starting point for choosing a bank and swim type, while testing local patterns over time—not treating fishing folklore as certainty.</p></header>
+<main>
+<section class="toolbar">
+ <div class="field"><label for="stretch">STRETCH</label><select id="stretch"><option value="throop">Throop / Throop 3</option><option value="lower">Lower Stour</option><option value="iford">Iford Bridge</option></select></div>
+ <div class="field"><label for="date">SESSION DATE</label><input id="date" type="date"></div>
+ <div class="field"><label for="period">WEATHER VIEW</label><select id="period"><option value="24">Next 24 hours</option><option value="72">Next 72 hours</option><option value="168">Next 7 days</option></select></div>
+ <div class="field"><label for="hourSelect">HOURLY INSPECTION</label><select id="hourSelect"><option value="current">Current hour</option></select></div>
+ <button id="refresh">Refresh live data</button>
+ <button id="export" class="secondary">Export catch log CSV</button>
+</section>
+<div id="status" class="status" role="status">Ready. Live weather and river readings load when you press Refresh.</div>
+<div class="tabs" aria-label="Dashboard pages" style="margin:0 0 14px">
+ <button class="tab active" id="showDashboard">Dashboard</button>
+ <button class="tab" id="showSpecies">What should I fish for?</button>
+</div>
+<section id="speciesPage" class="grid hidden" aria-live="polite">
+ <div class="card span12">
+  <h2>Species guide · current conditions</h2>
+  <div class="sub" id="speciesContext">Refresh live data to generate recommendations for this stretch.</div>
+  <div id="speciesRecommendations" class="grid"><div class="card span12 note">Waiting for live weather. Recommendations will update when you refresh data or change the inspected hour.</div></div>
+  <div class="warning" style="margin-top:14px">These are transparent, rule-based suggestions—not a catch probability. Air temperature is not water temperature, and the nearest gauge may not represent your swim. Check river level, clarity, access and club rules before deciding where to fish.</div>
+ </div>
+</section>
+<section class="grid" id="dashboardView">
+ <div class="card span12" id="whereToFishCard">
+  <h2>Where to fish · wind-aware swim advice</h2>
+  <div class="sub" id="whereContext">Refresh live data to get a recommendation for the selected stretch and hour.</div>
+  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px">
+   <div class="kpi"><div class="name">Wind is coming from</div><div class="value" id="whereWindFrom">—</div><div class="detail" id="whereWindTo">Direction of travel —</div></div>
+   <div class="kpi"><div class="name">Bank choice</div><div class="value" id="whereBankChoice" style="font-size:1.1rem">—</div><div class="detail" id="whereBankReason">—</div></div>
+  </div>
+  <div class="note" id="whereMainAdvice">Live conditions will generate a practical starting point.</div>
+  <div id="whereAdviceList" style="margin-top:10px"></div>
+  <div class="warning" style="margin-top:12px">This recommends a type of swim and wind-facing strategy, not an exact peg: the map does not yet contain verified individual swim pins or bank bearings. Wind is shown as coming FROM the stated compass direction. Check the actual bank, access, river colour and flow before settling in.</div>
+ </div>
+ <div class="card span12">
+  <h2>Conditions at a glance</h2><div class="sub" id="placeLabel">Throop / Throop 3 · approximate weather grid</div>
+  <div class="kpis">
+   <div class="kpi"><div class="name">Air pressure</div><div class="value" id="pressure">—</div><div class="detail" id="pressureTrend">Waiting for data</div></div>
+   <div class="kpi"><div class="name">Cloud cover</div><div class="value" id="cloud">—</div><div class="detail">Total cloud cover</div></div>
+   <div class="kpi"><div class="name">Rain · last 24h</div><div class="value" id="rain">—</div><div class="detail">Modelled grid estimate</div></div>
+   <div class="kpi"><div class="name">Air temperature</div><div class="value" id="temp">—</div><div class="detail">Not water temperature</div></div>
+   <div class="kpi"><div class="name">Wind speed</div><div class="value" id="windSpeed">—</div><div class="detail" id="windGust">Gusts —</div></div>
+   <div class="kpi"><div class="name">Wind direction</div><div class="value wind-value"><span id="windDirection">—</span><span id="windArrow" class="wind-arrow" aria-label="Arrow points in the direction the wind is blowing">↑</span></div><div class="detail" id="windDirectionDetail">Arrow shows where wind is blowing toward</div></div>
+  </div>
+ </div>
+ <div class="card span12" id="stretchMapCard"><h2>Fishing stretch map</h2><div class="sub">OpenStreetMap view of the selected stretch. Use the map to orient yourself; it does not show access permissions, swim safety or live river conditions.</div><div id="stretchMap" class="map-frame" role="application" aria-label="Interactive map of selected Dorset Stour fishing stretch" style="overflow:hidden"></div>
+  <div id="mapStatus" class="sub" style="margin:8px 0 0">Map controls: use the layer selector in the top-right corner to switch between street and satellite imagery.</div><div class="actions"><a id="openMapLink" href="https://www.openstreetmap.org/?mlat=50.763&amp;mlon=-1.827#map=14/50.763/-1.827" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:var(--green);color:white;text-decoration:none;font-weight:750;border-radius:9px;padding:11px 15px">Open larger map</a><a id="googleMapLink" href="https://www.google.com/maps/search/?api=1&amp;query=River%20Stour%20Throop%20Dorset" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#eaf1ed;color:var(--ink);text-decoration:none;font-weight:750;border:1px solid var(--line);border-radius:9px;padding:11px 15px">Open in Google Maps</a></div></div>
+ <div class="card span7"><h2>Pressure trend</h2><div class="sub">Hourly mean sea-level pressure · hPa. The horizontal axis shows local date/time.</div><svg id="pressureChart" class="chart" viewBox="0 0 620 210" role="img" aria-label="Pressure trend chart"></svg><div class="legend"><span><i class="dot" style="background:#176b4d"></i>Pressure</span></div></div>
+ <div class="card span5"><h2>Moon &amp; daylight</h2><div class="scoreline"><div id="moonIcon" style="font-size:3.1rem;width:74px;text-align:center">🌙</div><div><div id="moonName" style="font-size:1.2rem;font-weight:800">—</div><div id="moonIllum" class="sub" style="margin:2px 0">—</div><div id="moonAge" class="sub" style="margin:0">—</div></div></div><div style="height:12px"></div><div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi"><div class="name">Sunrise</div><div id="sunrise" class="value">—</div></div><div class="kpi"><div class="name">Sunset</div><div id="sunset" class="value">—</div></div><div class="kpi"><div class="name">Moonrise</div><div id="moonrise" class="value" style="font-size:1.15rem">—</div></div><div class="kpi"><div class="name">Moon transit / peak</div><div id="moontransit" class="value" style="font-size:1.15rem">—</div></div><div class="kpi"><div class="name">Moonset</div><div id="moonset" class="value" style="font-size:1.15rem">—</div></div><div class="kpi"><div class="name">Selected hour</div><div id="selectedMoonHour" class="value" style="font-size:1.15rem">—</div></div></div><div id="moonTimesNote" class="sub" style="margin-top:10px">Moonrise/transit/set times require astronomical API access.</div><div id="newMoonTarget" class="note" style="margin-top:12px"><strong>New-moon barbel window</strong><br>Calculating the nearest new moon…</div><div class="note" style="margin-top:12px">Moon phase is calculated astronomically. Its effect on barbel feeding is a hypothesis to test, not a proven signal.</div></div>
+ <div class="card span12"><h2>Hourly weather table</h2><div class="sub">Select an hour above to inspect the values; this table shows the hourly forecast around the selected date.</div><div class="tablewrap"><table><thead><tr><th>Time</th><th>Pressure</th><th>Change vs 6h</th><th>Cloud</th><th>Rain</th><th>Air temp</th><th>Wind speed</th><th>Wind direction</th><th>Gusts</th></tr></thead><tbody id="hourlyRows"><tr><td colspan="9">Refresh live data to load hourly values.</td></tr></tbody></table></div></div>
+ <div class="card span12" id="throopLiveGauge">
+  <h2>Throop live river gauge</h2>
+  <div class="sub">Dedicated live level graph for the Environment Agency gauge at Throop on the Dorset Stour.</div>
+  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px">
+   <div class="kpi"><div class="name">Gauge</div><div class="value" style="font-size:1.1rem">River Stour at Throop</div><div class="detail">Environment Agency station 43212</div></div>
+   <div class="kpi"><div class="name">Normal level range</div><div class="value" style="font-size:1.1rem">0.35–1.20 m</div><div class="detail">Gauge-specific reference range, not a fishing recommendation</div></div>
+  </div>
+  <div class="note" style="margin-bottom:12px">The graph provider blocks embedding in some browsers, so this dashboard uses direct links instead of showing a broken embedded frame.</div>
+  <p class="sub" style="margin-top:10px">Open the live graph in a separate tab, or use the official Environment Agency gauge:</p>
+  <div class="actions">
+   <a href="https://www.floodradar.co.uk/station/bournemouth-christchurch-and-poole-throop" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:var(--green);color:white;text-decoration:none;font-weight:750;border-radius:9px;padding:11px 15px">Open full Throop graph</a>
+   <a href="https://check-for-flooding.service.gov.uk/station/3303" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#eaf1ed;color:var(--ink);text-decoration:none;font-weight:750;border:1px solid var(--line);border-radius:9px;padding:11px 15px">Open official EA gauge</a>
+  </div>
+  <div class="sub" style="margin-top:10px">The gauge is upstream of individual swims and won't show the exact depth or flow at your peg. Levels are measured relative to this gauge's own datum.</div>
+ </div>
+ <div class="card span12" id="tucktonTides">
+  <h2>Tuckton tide times</h2>
+  <div class="sub">Tide predictions for Christchurch (Tuckton) — useful when fishing the tidal lower Stour around Tuckton, Wick and Christchurch Harbour.</div>
+  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px">
+   <div class="kpi"><div class="name">Tide table</div><div class="value" style="font-size:1.1rem">High &amp; low water</div><div class="detail">Times and predicted heights, in local UK time</div></div>
+   <div class="kpi"><div class="name">Forecast coverage</div><div class="value" style="font-size:1.1rem">Next 6 days</div><div class="detail">Use the tide calendar to change date</div></div>
+  </div>
+  <div class="note" style="margin-bottom:10px">TideTimes' widget is inserted directly into the page at its documented script position (rather than being loaded after page construction). This matters because some widgets need to write their own display container when the script runs. An internet connection is required.</div>
+  <div id="tucktonWidgetStatus" class="sub" role="status">Loading Christchurch (Tuckton) tide predictions… If the table does not appear, use the links below.</div>
+  <div style="min-height:90px;overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;margin:8px 0">
+   <script type="text/javascript" src="https://tidetimes.co.uk/widget?name=Christchurch%20(Tuckton)&amp;days=3" onerror="document.getElementById('tucktonWidgetStatus').textContent='The embedded tide widget could not load in this browser. Use the full Tuckton tide graph below.'"></script>
+   <noscript>JavaScript is required to show the tide widget. Use the tide table links below.</noscript>
+  </div>
+  <div class="actions">
+   <a href="https://www.tidetimes.co.uk/christchurch-tuckton-tide-times" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#eaf1ed;color:var(--ink);text-decoration:none;font-weight:750;border:1px solid var(--line);border-radius:9px;padding:11px 15px">Open full Tuckton tide graph</a>
+   <a href="https://easytide.admiralty.co.uk/?PortID=0038" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#eaf1ed;color:var(--ink);text-decoration:none;font-weight:750;border:1px solid var(--line);border-radius:9px;padding:11px 15px">Official ADMIRALTY tide table</a>
+  </div>
+  <div class="warning" style="margin-top:12px">Tuckton tide predictions are not river-level readings for Throop. Tides can affect the lower Stour and Christchurch Harbour, while upstream conditions at Throop depend more on river flow and rainfall. Times shown by the widget are predictions; check the source's time-zone setting when planning a session.</div>
+ </div>
+ <div class="card span12"><h2>River gauges</h2><div class="sub">Environment Agency readings where a suitable gauge is discoverable. Water level and flow are separate measurements.</div><div id="riverReadings" class="kpis"><div class="kpi"><div class="name">Gauge status</div><div class="value" style="font-size:1rem">Not loaded</div><div class="detail">Select Refresh live data</div></div></div><div class="warning" style="margin-top:12px">Gauge readings may be delayed, and the nearest gauge may not represent the exact swim. Water temperature is shown only if a verified source is found; air temperature is never substituted for it.</div><div style="height:18px"></div><h2>Additional gauge history (optional)</h2><div class="sub">The dedicated Throop graph above is the primary river display. This experimental selector can be used for other discovered gauges; if it fails, use the Throop links above.</div><div class="toolbar" style="box-shadow:none;margin:0 0 8px;padding:10px"><div class="field"><label for="riverMeasure">GAUGE / MEASUREMENT</label><select id="riverMeasure"><option value="">Refresh live data first</option></select></div><div class="field" style="max-width:180px"><label for="riverRange">TIME RANGE</label><select id="riverRange"><option value="1">Last 24 hours</option><option value="3" selected>Last 3 days</option><option value="7">Last 7 days</option><option value="28">Last 28 days</option></select></div><button id="loadRiverHistory">Load river graph</button></div><div id="riverGraphStatus" class="sub">Choose a gauge and time range, then load the graph.</div><svg id="riverLevelChart" class="chart" viewBox="0 0 720 260" role="img" aria-label="Historical river level graph"></svg><div id="riverGraphStats" class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px"></div></div>
+ <div class="card span8"><h2>Forecast rainfall &amp; cloud</h2><div class="sub">Hourly forecast for the selected stretch's approximate coordinates</div><svg id="weatherChart" class="chart" viewBox="0 0 720 220" role="img" aria-label="Rainfall and cloud cover chart"></svg><div class="legend"><span><i class="dot" style="background:#3778b8"></i>Rainfall (mm/hour)</span><span><i class="dot" style="background:#9b8ac4"></i>Cloud cover (%)</span></div></div>
+ <div class="card span4"><h2>Session outlook</h2><div class="scoreline"><div class="score" id="scoreRing" style="--score:0%"><b id="scoreNum">—</b></div><div><div id="scoreTitle" style="font-weight:800">Awaiting data</div><div class="scoretext" id="scoreExplain">Refresh live data to calculate a transparent conditions summary.</div></div></div><ul class="clean" id="signals"><li>Live inputs will appear here.</li></ul><div class="note">This is a provisional heuristic, not a trained catch-probability model. The score will be replaced by evidence-based local analysis as your log grows.</div></div>
+ <div class="card span12"><h2>Catch &amp; blank-session log</h2><div class="sub">Records are stored in this browser on this device. Export a CSV backup regularly.</div>
+  <div class="tabs"><button class="tab active" data-tab="logPanel">Catch log</button><button class="tab" data-tab="addPanel">Add session</button><button class="tab" data-tab="analysisPanel">Pattern analysis</button></div>
+  <div id="logPanel"><div class="tablewrap"><table><thead><tr><th>Date / time</th><th>Stretch / swim</th><th>Result</th><th>Bait / notes</th><th>Matched conditions</th><th></th></tr></thead><tbody id="logRows"></tbody></table></div><div class="actions"><button id="addExample" class="secondary">Restore known catch examples</button><button id="clearLog" class="danger">Clear all log entries</button></div></div>
+  <div id="addPanel" class="hidden"><form id="sessionForm"><div class="formgrid">
+   <div><label for="sDate">Date</label><input id="sDate" type="date" required></div>
+   <div><label for="sTime">Start time</label><input id="sTime" type="time"></div>
+   <div><label for="sStretch">Stretch</label><select id="sStretch"><option>Throop</option><option>Lower Stour</option><option>Iford</option><option>Other / unknown</option></select></div>
+   <div><label for="sSwim">Swim / location detail</label><input id="sSwim" placeholder="e.g. Throop 3"></div>
+   <div><label for="sOutcome">Session result</label><select id="sOutcome"><option value="blank">Blank session</option><option value="barbel">Barbel caught</option><option value="other">Other species only</option><option value="cancelled">Cancelled / no fishing</option></select></div>
+   <div><label for="sWeight">Largest barbel (lb)</label><input id="sWeight" type="number" min="0" step="0.01" placeholder="e.g. 11.375"></div>
+   <div><label for="sDuration">Hours fished</label><input id="sDuration" type="number" min="0" step="0.5" placeholder="e.g. 6"></div>
+   <div><label for="sBait">Hookbait / feed</label><input id="sBait" placeholder="e.g. spicy boilie, pellets"></div>
+   <div><label for="sWater">Water temperature °C (measured)</label><input id="sWater" type="number" step="0.1" placeholder="Optional"></div>
+   <div class="wide"><label for="sNotes">Notes (conditions, bites, tactics, river state)</label><textarea id="sNotes" rows="2" placeholder="Include blanks, missed bites and changes during the session"></textarea></div>
+  </div><div class="actions"><button type="submit">Save session</button><button type="button" class="secondary" id="cancelAdd">Cancel</button></div></form></div>
+  <div id="analysisPanel" class="hidden"><div id="analysisSummary" class="note">Log sessions to begin comparing catch rate, moon phase, pressure and weather. A useful comparison needs blanks as well as catches.</div><div class="actions"><button id="runHistory">Match historical weather to sessions</button></div><div id="historyStatus" class="sub" style="margin-top:10px">Historical weather is fetched only when you run this analysis. Session date, start time and duration improve the match.</div><div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Session</th><th>Result</th><th>Pressure Δ (6h pre)</th><th>Cloud</th><th>Rain during</th><th>Rain previous 24h</th><th>Mean air temp</th><th>River height</th><th>Level trend</th><th>Lunar state</th></tr></thead><tbody id="historyRows"><tr><td colspan="10">Run historical comparison to populate this table.</td></tr></tbody></table></div><div id="comparisonSummary" class="note" style="margin-top:12px">Comparisons will appear here once historical data has been retrieved.</div><div class="kpis" style="margin-top:12px"><div class="kpi"><div class="name">Logged sessions</div><div class="value" id="nSessions">0</div></div><div class="kpi"><div class="name">Barbel sessions</div><div class="value" id="nBarbel">0</div></div><div class="kpi"><div class="name">Blank sessions</div><div class="value" id="nBlank">0</div></div><div class="kpi"><div class="name">Largest logged fish</div><div class="value" id="biggest">—</div></div></div><p class="sub" style="margin-top:12px">Historical weather, available river-gauge readings and lunar state are matched to each dated session when you run the comparison. Retrieved conditions are saved with the session in this browser and included in CSV exports. Missing gauge data stay marked unavailable.</p></div>
+ </div>
+</section>
+<footer>
+ <strong>Data notes:</strong> Weather supplied by Open-Meteo forecast models. River levels/flows supplied by the Environment Agency flood-monitoring API where available. Environment Agency attribution: “This uses Environment Agency flood and river level data from the real-time data API (Beta).” API availability and station coverage vary. The dashboard does not provide flood-safety advice. Weather grid coordinates are approximate and are not exact swim measurements. Catch records are stored locally in your browser and are not automatically synced to other devices.
+</footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const $=id=>document.getElementById(id);
+const places={
+ throop:{name:"Throop / Throop 3",lat:50.763,lon:-1.827,search:["Throop","Bournemouth"]},
+ lower:{name:"Lower Stour",lat:50.735,lon:-1.785,search:["Christchurch","Tuckton","River Stour"]},
+ iford:{name:"Iford Bridge",lat:50.725,lon:-1.805,search:["Iford","River Stour"]}
+};
+const KEY="dorsetStourBarbelLogV1";
+const seed=[
+{id:"pb2025",date:"2025-11-15",time:"21:00",stretch:"Throop",swim:"Throop 3",outcome:"barbel",weight:12.5,duration:"",bait:"Spam/spices; cheese and garlic groundbait",water:"",notes:"Personal best, 12 lb 8 oz. Date/year confirmed as 15 November 2025.",source:"existing"},
+{id:"aug2026",date:"2026-08-08",time:"23:00",stretch:"Throop",swim:"",outcome:"barbel",weight:11.375,duration:"",bait:"Dumbbell hookbait with PVA nugget and soaked pellet",water:"",notes:"Known catch record from previous fishing notes.",source:"existing"}
+];
+function getLog(){try{let stored=JSON.parse(localStorage.getItem(KEY)||"null");if(!stored)return seed.slice();return stored.map(e=>e.id==="pb2025"?{...e,date:"2025-11-15",weight:12.5,notes:"Personal best, 12 lb 8 oz. Date/year confirmed as 15 November 2025."}:e)}catch(e){return seed.slice()}}
+let log=getLog(), wx=null, selectedGaugeData=[], riverMeasures=[], latestRiverTrend=null;
+function saveLog(){localStorage.setItem(KEY,JSON.stringify(log));renderLog();renderAnalysis()}
+function fmt(v,d=1){return Number.isFinite(v)?v.toFixed(d):"—"}
+function setStatus(t){$("status").textContent=t}
+function dateToday(){return new Date().toLocaleDateString("en-CA")}
+$("date").value=dateToday();$("sDate").value=dateToday();
+function moonInfo(dateStr){
+ const d=new Date((dateStr||dateToday())+"T12:00:00Z");
+ const syn=29.530588853, known=Date.UTC(2000,0,6,18,14);
+ let age=((d.getTime()-known)/86400000%syn+syn)%syn, frac=(1-Math.cos(2*Math.PI*age/syn))/2;
+ let names=["New moon","Waxing crescent","First quarter","Waxing gibbous","Full moon","Waning gibbous","Last quarter","Waning crescent"];
+ let idx=Math.floor(((age/syn)*8+0.5)%8), name=names[idx], icons=["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"];
+ return {age,frac,name,icon:icons[idx]};
+}
+function dateStamp(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function renderNewMoonTarget(dateStr){
+ const syn=29.530588853, m=moonInfo(dateStr), base=new Date((dateStr||dateToday())+"T12:00:00");
+ const offset=m.age<=syn/2?-m.age:(syn-m.age);
+ const nearest=new Date(base.getTime()+offset*86400000), start=new Date(nearest.getTime()-2*86400000), end=new Date(nearest.getTime()+2*86400000);
+ const diff=(base-nearest)/86400000, inside=Math.abs(diff)<=2.01;
+ const el=$("newMoonTarget"); if(!el)return;
+ el.innerHTML=`<strong>🌑 New-moon barbel target window</strong><br>${dateStamp(start)} to ${dateStamp(end)} · centred on the estimated new moon (${dateStamp(nearest)}).<br><span class="pill ${inside?"":"neutral"}">${inside?"Inside target window":"Outside target window"}</span> <span class="sub">${inside?`Selected date is ${Math.abs(diff).toFixed(1)} days ${diff<0?"before":"after"} new moon.`:`Nearest new moon is about ${Math.abs(diff).toFixed(1)} days ${diff<0?"ahead":"behind"}.`}</span><br><small>Planning flag only: two days either side, not evidence that barbel will feed better. Log blanks as well as catches to test it.</small>`;
+}
+function renderMoon(){let m=moonInfo($("date").value);$("moonIcon").textContent=m.icon;$("moonName").textContent=m.name;$("moonIllum").textContent=Math.round(m.frac*100)+"% illuminated";$("moonAge").textContent=fmt(m.age,1)+" days into lunar cycle";renderNewMoonTarget($("date").value);loadMoonTimes();}
+// Local lunar calculations based on the low-precision solar/lunar algorithms
+// popularised by SunCalc. No third-party API, API key or CORS permission is needed.
+const astroRad=Math.PI/180, astroDay=86400000, obliquity=astroRad*23.4397;
+function astroDays(date){return (date.getTime()-Date.UTC(2000,0,1,12))/astroDay;}
+function moonCoords(d){const L=astroRad*(218.316+13.176396*d),M=astroRad*(134.963+13.064993*d),F=astroRad*(93.272+13.229350*d);const l=L+astroRad*6.289*Math.sin(M),b=astroRad*5.128*Math.sin(F);const ra=Math.atan2(Math.sin(l)*Math.cos(obliquity)-Math.tan(b)*Math.sin(obliquity),Math.cos(l));const dec=Math.asin(Math.sin(b)*Math.cos(obliquity)+Math.cos(b)*Math.sin(obliquity)*Math.sin(l));return {ra,dec};}
+function sunCoords(d){const M=astroRad*(357.5291+0.98560028*d),C=astroRad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),P=astroRad*102.9372;const L=M+C+P+Math.PI;return {ra:Math.atan2(Math.sin(L)*Math.cos(obliquity),Math.cos(L)),dec:Math.asin(Math.sin(obliquity)*Math.sin(L))};}
+function astroAltitude(date,lat,lon,isMoon=true){const d=astroDays(date),c=isMoon?moonCoords(d):sunCoords(d);const sidereal=astroRad*(280.16+360.9856235*d)+lon*astroRad;const H=sidereal-c.ra;return Math.asin(Math.sin(lat*astroRad)*Math.sin(c.dec)+Math.cos(lat*astroRad)*Math.cos(c.dec)*Math.cos(H));}
+function localClock(date){return date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/London'});}
+function localDateStart(dateStr){return new Date(dateStr+'T00:00:00');}
+function findCrossing(start,lat,lon,threshold,from,to){let a=from,b=to,fa=astroAltitude(new Date(start.getTime()+a*60000),lat,lon,true)-threshold;for(let i=0;i<24;i++){const mid=(a+b)/2,fm=astroAltitude(new Date(start.getTime()+mid*60000),lat,lon,true)-threshold;if((fa>=0)===(fm>=0)){a=mid;fa=fm}else b=mid;}return new Date(start.getTime()+((a+b)/2)*60000);}
+function calculateMoonEvents(dateStr,lat,lon){const start=localDateStart(dateStr),threshold=0.133*astroRad;let rise=null,set=null,lastT=0,lastH=astroAltitude(start,lat,lon,true)-threshold;let bestMinute=0,bestAlt=-10;for(let minute=10;minute<=1440;minute+=10){const t=new Date(start.getTime()+minute*60000),h=astroAltitude(t,lat,lon,true)-threshold;if(h>bestAlt){bestAlt=h;bestMinute=minute;}if((lastH<0&&h>=0)||(lastH>=0&&h<0)){const crossing=findCrossing(start,lat,lon,threshold,lastT,minute);if(lastH<0&&h>=0&&!rise)rise=crossing;else if(lastH>=0&&h<0&&!set)set=crossing;}lastT=minute;lastH=h;}let transitMinute=bestMinute;let lo=Math.max(0,bestMinute-20),hi=Math.min(1440,bestMinute+20);for(let i=0;i<28;i++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;const a=astroAltitude(new Date(start.getTime()+m1*60000),lat,lon,true),b=astroAltitude(new Date(start.getTime()+m2*60000),lat,lon,true);if(a<b)lo=m1;else hi=m2;}transitMinute=(lo+hi)/2;return {rise,set,transit:new Date(start.getTime()+transitMinute*60000),alwaysAbove:!rise&&!set&&bestAlt>0,alwaysBelow:!rise&&!set&&bestAlt<=0};}
+async function loadMoonTimes(){
+ const p=places[$("stretch").value],d=$("date").value||dateToday();
+ ["moonrise","moontransit","moonset"].forEach(id=>$(id).textContent="Calculating…");
+ try{
+  const events=calculateMoonEvents(d,p.lat,p.lon);
+  $("moonrise").textContent=events.rise?localClock(events.rise):(events.alwaysAbove?"Above horizon all day":events.alwaysBelow?"Below horizon all day":"No rise today");
+  $("moontransit").textContent=localClock(events.transit);
+  $("moonset").textContent=events.set?localClock(events.set):(events.alwaysAbove?"Above horizon all day":events.alwaysBelow?"Below horizon all day":"No set today");
+  $("moonTimesNote").textContent=`Moonrise, upper transit and moonset calculated locally for ${d}, using approximate coordinates for ${p.name}. Times are UK local time (GMT/BST according to your device). Rise/set values are approximate astronomical estimates, not an API observation.`;
+ }catch(e){["moonrise","moontransit","moonset"].forEach(id=>$(id).textContent="Unavailable");$("moonTimesNote").textContent="Local lunar calculation failed: "+(e.message||"unexpected calculation error")+". Moon phase and illumination remain available.";}
+}
+let stretchLeafletMap=null, stretchMarker=null, streetLayer=null, satelliteLayer=null, satelliteLabels=null;
+function initStretchMap(){
+ const status=$("mapStatus");
+ if(!window.L){status.textContent="Interactive map library could not load. Use the OpenStreetMap or Google Maps links below.";return false;}
+ if(stretchLeafletMap)return true;
+ try{
+  stretchLeafletMap=L.map("stretchMap",{zoomControl:true}).setView([places.throop.lat,places.throop.lon],14);
+  streetLayer=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
+  satelliteLayer=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:'Tiles &copy; Esri and its suppliers'});
+  satelliteLabels=L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,opacity:.9,attribution:'Labels &copy; Esri'});
+  streetLayer.addTo(stretchLeafletMap);
+  const baseLayers={"Street map":streetLayer,"Satellite imagery":satelliteLayer,"Satellite + labels":L.layerGroup([satelliteLayer,satelliteLabels])};
+  L.control.layers(baseLayers,null,{collapsed:false,position:"topright"}).addTo(stretchLeafletMap);
+  stretchMarker=L.marker([places.throop.lat,places.throop.lon]).addTo(stretchLeafletMap).bindPopup("Throop / Throop 3 area (approximate)");
+  status.textContent="Choose Street map, Satellite imagery, or Satellite + labels from the layer control in the map’s top-right corner.";
+  setTimeout(()=>stretchLeafletMap.invalidateSize(),250);
+  return true;
+ }catch(e){status.textContent="Interactive map failed to initialise. Use the map links below. Error: "+(e.message||e);return false;}
+}
+function updateStretchMap(){const k=$("stretch").value,p=places[k];const mapData={throop:{zoom:14,query:"River Stour Throop Dorset"},lower:{zoom:13,query:"River Stour Tuckton Christchurch Dorset"},iford:{zoom:14,query:"Iford Bridge River Stour Dorset"}}[k]||{zoom:14,query:"River Stour Throop Dorset"};
+ $("openMapLink").href=`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=${mapData.zoom}/${p.lat}/${p.lon}`;
+ $("googleMapLink").href=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapData.query)}`;
+ if(initStretchMap()){stretchLeafletMap.setView([p.lat,p.lon],mapData.zoom);stretchMarker.setLatLng([p.lat,p.lon]).setPopupContent(p.name+" area (approximate)");}
+}
+function makeCardsCollapsible(){document.querySelectorAll('.card').forEach((card,index)=>{const h=card.querySelector('h2');if(!h||h.dataset.collapseReady)return;h.dataset.collapseReady='1';const title=document.createElement('span');title.className='card-title-text';title.textContent=h.textContent;h.textContent='';h.appendChild(title);const button=document.createElement('button');button.type='button';button.className='collapse-toggle';button.textContent='Collapse';button.setAttribute('aria-expanded','true');button.setAttribute('aria-label','Collapse '+title.textContent);h.appendChild(button);const content=document.createElement('div');content.className='card-content';let n=h.nextSibling;while(n){const next=n.nextSibling;content.appendChild(n);n=next;}card.appendChild(content);button.addEventListener('click',()=>{const collapsed=content.hidden;content.hidden=!collapsed;button.textContent=collapsed?'Collapse':'Expand';button.setAttribute('aria-expanded',String(collapsed));button.setAttribute('aria-label',(collapsed?'Collapse ':'Expand ')+title.textContent);});});}
+
+function drawLine(svgId,vals,color,unit,limit=0,timeLabels=[]){
+ const svg=$(svgId), W=620,H=210,L=36,R=10,T=12,B=27;svg.innerHTML="";
+ if(!vals||vals.length<2){svg.innerHTML='<text x="20" y="100">Load weather data to draw chart</text>';return}
+ const clean=vals.map(x=>Number(x)).filter(Number.isFinite);if(!clean.length)return;
+ let min=Math.min(...clean),max=Math.max(...clean);if(max===min){max+=1;min-=1}
+ const x=i=>L+i*(W-L-R)/(vals.length-1),y=v=>T+(max-v)*(H-T-B)/(max-min);
+ for(let j=0;j<4;j++){let yy=T+j*(H-T-B)/3, vv=max-j*(max-min)/3;svg.innerHTML+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#e4ebe6"/><text x="2" y="${yy+3}">${vv.toFixed(0)}${unit}</text>`}
+ let pts=vals.map((v,i)=>Number.isFinite(Number(v))?`${x(i)},${y(Number(v))}`:null).filter(Boolean).join(" ");
+ svg.innerHTML+=`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>`;
+ [0,Math.floor((vals.length-1)/2),vals.length-1].forEach(i=>{if(i>=0&&vals[i]!=null){const raw=timeLabels[i]||"";const label=raw.includes("T")?(raw.slice(8,10)+"/"+raw.slice(5,7)+" "+raw.slice(11,16)): (i===0?"Now":i===vals.length-1?"Later":"Midway");svg.innerHTML+=`<text x="${x(i)}" y="${H-7}" text-anchor="middle" font-size="10">${label}</text>`}});
+}
+function drawWeather(times,rain,cloud){
+ const svg=$("weatherChart"),W=720,H=220,L=36,R=12,T=12,B=28;svg.innerHTML="";
+ if(!times||times.length<2){svg.innerHTML='<text x="20" y="100">Load weather data to draw chart</text>';return}
+ const n=times.length, maxRain=Math.max(1,...rain.map(v=>Number(v)||0)), x=i=>L+i*(W-L-R)/(n-1), yCloud=v=>T+(100-(Number(v)||0))*(H-T-B)/100;
+ for(let j=0;j<3;j++){let yy=T+j*(H-T-B)/2;svg.innerHTML+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#e4ebe6"/><text x="2" y="${yy+3}">${100-j*50}%</text>`}
+ rain.forEach((v,i)=>{let h=((Number(v)||0)/maxRain)*(H-T-B)*.5;svg.innerHTML+=`<rect x="${x(i)-Math.max(1,240/n)/2}" y="${H-B-h}" width="${Math.max(1,240/n)}" height="${h}" fill="#3778b8" opacity=".7"/>`});
+ let pts=cloud.map((v,i)=>`${x(i)},${yCloud(v)}`).join(" ");svg.innerHTML+=`<polyline points="${pts}" fill="none" stroke="#9b8ac4" stroke-width="2.5" stroke-linejoin="round"/>`;
+ [0,Math.floor((n-1)/2),n-1].forEach(i=>{let label=times[i].slice(5,13);svg.innerHTML+=`<text x="${x(i)}" y="${H-7}" text-anchor="middle">${label}</text>`});
+}
+async function getJSON(url){const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+function compassDirection(degrees){if(!Number.isFinite(Number(degrees)))return "—";const dirs=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];return dirs[Math.round((((Number(degrees)%360)+360)%360)/22.5)%16]+" ("+Math.round(Number(degrees))+"°)"}
+function renderSpeciesAdvice(){
+ const out=$("speciesRecommendations"); if(!out)return;
+ if(!wx?.hourly?.time?.length){out.innerHTML='<div class="card span12 note">Refresh live data to generate recommendations.</div>';return;}
+ const h=wx.hourly, now=new Date(); let ix=h.time.findIndex(t=>new Date(t)>=now); if(ix<0)ix=0;
+ const chosen=$("hourSelect")?.value; if(chosen&&chosen!=="current"){const j=h.time.indexOf(chosen);if(j>=0)ix=j;}
+ const temp=Number(h.temperature_2m[ix]), pressure=Number(h.pressure_msl[ix]), cloud=Number(h.cloud_cover[ix]), rain24=h.precipitation.slice(Math.max(0,ix-24),ix).reduce((a,b)=>a+(Number(b)||0),0), delta=pressure-Number(h.pressure_msl[Math.max(0,ix-6)]), wind=Number(h.wind_speed_10m?.[ix]);
+ const month=new Date(h.time[ix]).getMonth()+1;
+ const conditions=[]; if(Number.isFinite(temp))conditions.push(`air ${temp.toFixed(1)}°C`);if(Number.isFinite(delta))conditions.push(`pressure ${delta>0?"rising":"falling"} ${Math.abs(delta).toFixed(1)} hPa over 6h`);if(Number.isFinite(cloud))conditions.push(`${cloud}% cloud`);if(Number.isFinite(wind))conditions.push(`wind ${wind.toFixed(0)} km/h`);conditions.push(`${rain24.toFixed(1)} mm modelled rain in previous 24h`);
+ const scores=[
+  {name:"Barbel",score:46,season:[6,7,8,9,10].includes(month)?22:([4,5,11].includes(month)?7:-10),why:"Best considered when the river has some extra water or colour, but has settled enough to fish safely. Often worth a deliberate session in warmer months; winter bites are possible but less predictable."},
+  {name:"Chub",score:48,season:[11,12,1,2,3].includes(month)?24:8,why:"A strong all-season river target and particularly worth considering in colder months. Look for cover, steady glides and deeper holding spots."},
+  {name:"Pike",score:40,season:[10,11,12,1,2,3].includes(month)?27:-5,why:"A seasonal predator option in autumn and winter. Fish safely with suitable unhooking tools and a wire trace; use deadbaits or lures only where permitted."},
+  {name:"Perch",score:42,season:[9,10,11,12,1,2,3].includes(month)?20:4,why:"A useful colder-month alternative. Search near cover, slacks and shoals of prey fish; worms or small lures can be effective."},
+  {name:"Roach",score:39,season:[10,11,12,1,2,3].includes(month)?18:5,why:"A dependable change of target in colder conditions. Favour quieter, steadier water and fine, restrained feeding."},
+  {name:"Dace",score:35,season:[9,10,11,12,1,2,3].includes(month)?12:4,why:"Worth trying in faster, oxygenated runs with small baits and light tackle."}
+ ];
+ for(const x of scores){if(Number.isFinite(temp)){if(x.name==="Barbel"&&temp<7)x.score-=14;if(x.name==="Chub"&&temp<9)x.score+=7;if(x.name==="Pike"&&temp<10)x.score+=8;if(x.name==="Perch"&&temp<10)x.score+=6;if(x.name==="Roach"&&temp<9)x.score+=7;}if(delta< -1.2){if(["Barbel","Chub"].includes(x.name))x.score+=7;}if(rain24>4&&["Barbel","Chub"].includes(x.name))x.score+=6;if(cloud>70&&["Pike","Perch"].includes(x.name))x.score+=3;if(wind>28&&["Roach","Dace"].includes(x.name))x.score-=4;if(latestRiverTrend&&latestRiverTrend.change>0.04&&["Barbel","Chub"].includes(x.name))x.score+=6;if(latestRiverTrend&&latestRiverTrend.change< -0.04&&["Barbel","Chub"].includes(x.name))x.score-=3;}
+ scores.sort((a,b)=>b.score-a.score);const top=scores.slice(0,4), riverName=places[$("stretch").value].name;
+ $("speciesContext").textContent=`${riverName} · ${new Date(h.time[ix]).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${conditions.join(" · ")}${latestRiverTrend?` · latest ${latestRiverTrend.station} gauge ${latestRiverTrend.level.toFixed(3)} ${latestRiverTrend.unit}, trend ${(latestRiverTrend.change>0?"+":"")+latestRiverTrend.change.toFixed(3)} ${latestRiverTrend.unit}`:" · river gauge trend not yet loaded"}. No live water-temperature reading is assumed.`;
+ out.innerHTML=top.map((x,i)=>`<div class="card span6"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">${i===0?"⭐ ":""}${x.name}</h2><span class="pill ${i===0?"":"neutral"}">${i===0?"Top suggestion":`Rank ${i+1}`}</span></div><div class="scoreline" style="margin-top:12px"><div class="score" style="--score:${Math.max(0,Math.min(100,x.score))}%"><b>${Math.max(0,Math.min(100,x.score))}</b></div><div class="scoretext">Relative suitability index, based on broad seasonal and weather heuristics—not a catch probability.</div></div><p>${x.why}</p></div>`).join("");
+}
+function renderWhereToFish(){
+ const box=$("whereToFishCard");if(!box)return;
+ if(!wx?.hourly?.time?.length){$("whereContext").textContent="Refresh live data to get a recommendation.";return;}
+ const h=wx.hourly;let ix=h.time.findIndex(t=>new Date(t)>=new Date());if(ix<0)ix=0;
+ const chosen=$("hourSelect")?.value;if(chosen&&chosen!=="current"){const j=h.time.indexOf(chosen);if(j>=0)ix=j;}
+ const val=(a)=>Number.isFinite(Number(a?.[ix]))?Number(a[ix]):null;
+ const temp=val(h.temperature_2m),wind=val(h.wind_speed_10m),gust=val(h.wind_gusts_10m),dir=val(h.wind_direction_10m),cloud=val(h.cloud_cover),pressure=val(h.pressure_msl);
+ const delta=pressure!=null&&Number.isFinite(Number(h.pressure_msl[Math.max(0,ix-6)]))?pressure-Number(h.pressure_msl[Math.max(0,ix-6)]):null;
+ const rain24=h.precipitation.slice(Math.max(0,ix-24),ix).reduce((a,b)=>a+(Number(b)||0),0);
+ const rainNext6=h.precipitation.slice(ix,Math.min(h.time.length,ix+6)).reduce((a,b)=>a+(Number(b)||0),0);
+ const from=dir==null?"Unavailable":compassDirection(dir).split(" ")[0],to=dir==null?"Unavailable":compassDirection((dir+180)%360).split(" ")[0];
+ const stretch=$("stretch").value, name=places[stretch].name;
+ $("whereContext").textContent=name+" · "+new Date(h.time[ix]).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · advice updates with the selected forecast hour";
+ $("whereWindFrom").textContent=from+(dir==null?"":" · "+Math.round(dir)+"°");
+ $("whereWindTo").textContent="Blowing towards "+to+" · "+(wind==null?"speed unavailable":wind.toFixed(0)+" km/h")+" · gusts "+(gust==null?"—":gust.toFixed(0)+" km/h");
+ let bank,bankReason,windClass="Wind direction unavailable";
+ if(wind==null||dir==null){bank="No reliable bank preference";bankReason="Wind data are incomplete; choose by river features and safe access.";}
+ else if(wind>=27||(gust!=null&&gust>=42)||(temp!=null&&temp<7&&wind>=18)){
+  bank="Sheltered / lee bank";bankReason="Wind is strong, gusty or cold. Prioritise a bank protected from the wind blowing towards "+to+"; avoid exposed casting positions.";windClass="Strong or difficult wind";
+ }else if(wind>=10&&temp!=null&&temp>=9){
+  bank="Check the downwind margin";bankReason="The wind is blowing towards "+to+". In milder conditions, inspect the bank it blows onto for natural food and debris, but only if the margin is safe and fishable.";windClass="Moderate, relatively mild wind";
+ }else if(wind>=10){
+  bank="Sheltered bank first";bankReason="The wind is blowing towards "+to+", but the air is cool. Avoid choosing an exposed windward margin just for a possible food-concentration effect.";windClass="Cool or moderate wind";
+ }else{
+  bank="Wind is not the deciding factor";bankReason="Light wind gives little reason to favour either bank. Prioritise depth, cover, flow and comfortable access.";windClass="Light wind";
+ }
+ $("whereBankChoice").textContent=bank;$("whereBankReason").textContent=bankReason;
+ let main="",tips=[];
+ if(stretch==="throop") main="For Throop 3, start by looking for a steady deeper glide, a crease or the tail of a pool with nearby cover. Use the wind to choose the more comfortable bank, then let the actual flow, colour and level decide the swim. The forecast cannot identify an exact peg.";
+ else if(stretch==="iford") main="At Iford, look for a steady crease or deeper margin and account for the tidal state. Iford is downstream of Throop: its level is not an upstream indicator and must not be used to predict a rise at Throop.";
+ else main="On the Lower Stour, favour a steady deeper glide, crease or sheltered slack; check the tide and local flow before choosing a swim. Do not assume the Throop gauge represents this tidal lower reach.";
+ if(wind!=null){
+  if(wind<10)tips.push("Wind effect: "+windClass+". Direction is unlikely to dictate the swim; use the map arrow for orientation, not as a bank instruction.");
+  else if(wind<20)tips.push("Wind effect: "+windClass+". Wind blows towards "+to+"; the downwind bank is the side the wind is travelling towards. It may collect drifting food, but this is a possibility rather than a guarantee.");
+  else tips.push("Wind effect: "+windClass+". Prefer the lee/sheltered bank opposite the direction the wind is travelling towards ("+to+"). If the wind is gusting across the river, avoid awkward casting and exposed banks.");
+ }
+ if(gust!=null&&gust>=35)tips.push("Gusts are forecast around "+gust.toFixed(0)+" km/h: treat tree fall, loose branches, slippery banks and casting control as priorities.");
+ if(rain24>=5||rainNext6>=5)tips.push("Rainfall signal: "+rain24.toFixed(1)+" mm modelled in the previous 24h and "+rainNext6.toFixed(1)+" mm forecast over the next 6h. Expect possible delayed catchment response; check the Throop gauge itself, water colour and pace before selecting a swim.");
+ else tips.push("Rainfall signal: no major amount in this modelled window. A local shower or upstream rainfall may differ, so use the live gauge and water clarity as the final check.");
+ if(delta!=null)tips.push("Pressure: "+(delta< -1.2?"falling":delta>1.2?"rising":"fairly steady")+" over six hours ("+(delta>0?"+":"")+delta.toFixed(1)+" hPa). Treat pressure as background context, not a reliable swim selector.");
+ if(cloud!=null)tips.push("Cloud cover is around "+Math.round(cloud)+"%. It affects light and visibility, but depth, flow and safe access matter more when choosing the swim.");
+ if(temp!=null&&temp<7)tips.push("Cold air ("+temp.toFixed(1)+"°C): air temperature is not river temperature. If the water is also cold, try steadier, deeper holding water rather than fast shallows.");
+ if(latestRiverTrend){const station=String(latestRiverTrend.station||"");tips.push("Gauge context: "+station+" is "+Number(latestRiverTrend.level).toFixed(3)+" "+(latestRiverTrend.unit||"m")+" (change "+(latestRiverTrend.change>0?"+":"")+Number(latestRiverTrend.change||0).toFixed(3)+"). Use the station's own timestamp and location; it is not automatically representative of every swim.");}
+ tips.push("Bank-orientation limitation: the map has no verified swim-by-swim bank bearings yet. Confirm which physical bank faces the wind on the ground; do not rely on a compass label alone.");
+ $("whereMainAdvice").textContent=main;
+ $("whereAdviceList").innerHTML="<ul class='clean'>"+tips.map(x=>"<li>"+x+"</li>").join("")+"</ul>";
+}
+function showMainPage(page){const species=page==="species";$("dashboardView").classList.toggle("hidden",species);$("speciesPage").classList.toggle("hidden",!species);$("showDashboard").classList.toggle("active",!species);$("showSpecies").classList.toggle("active",species);if(species)renderSpeciesAdvice();}
+$("showDashboard").addEventListener("click",()=>showMainPage("dashboard"));$("showSpecies").addEventListener("click",()=>showMainPage("species"));
+async function loadWeather(){
+ const p=places[$("stretch").value],period=Number($("period").value);
+ $("placeLabel").textContent=p.name+" · approximate weather grid";
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=temperature_2m,pressure_msl,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset&forecast_days=7&past_days=1&timezone=Europe%2FLondon`;
+ const data=await getJSON(url);wx=data;const h=data.hourly, now=new Date(), times=h.time;
+ let ix=times.findIndex(t=>new Date(t)>=now);if(ix<0)ix=0;
+ const requested=$("hourSelect").value;let selected= requested==="current"?ix:Math.max(0,times.indexOf(requested));if(selected<0)selected=ix;
+ const press=h.pressure_msl[selected], cloud=h.cloud_cover[selected], temp=h.temperature_2m[selected];
+ const rain24=h.precipitation.slice(Math.max(0,selected-24),selected).reduce((a,b)=>a+(Number(b)||0),0);
+ $("pressure").textContent=fmt(press,0)+" hPa";$("cloud").textContent=fmt(cloud,0)+"%";$("rain").textContent=fmt(rain24,1)+" mm";$("temp").textContent=fmt(temp,1)+"°C";const ws=h.wind_speed_10m?.[selected],wd=h.wind_direction_10m?.[selected],wg=h.wind_gusts_10m?.[selected];$("windSpeed").textContent=Number.isFinite(ws)?fmt(ws,0)+" km/h":"—";$("windGust").textContent="Gusts "+(Number.isFinite(wg)?fmt(wg,0)+" km/h":"—");$("windDirection").textContent=compassDirection(wd);$("windArrow").style.transform="rotate("+(Number.isFinite(wd)?(Number(wd)+180)%360:180)+"deg)";$("windDirectionDetail").textContent=Number.isFinite(wd)?"From "+compassDirection(wd).split(" ")[0]+" · arrow shows wind travelling toward "+compassDirection((Number(wd)+180)%360).split(" ")[0]:"Direction unavailable";
+ const before=h.pressure_msl[Math.max(0,selected-6)],delta=press-before;
+ $("pressureTrend").textContent=(delta>0.7?"Rising ":delta<-.7?"Falling ":"Steady ")+`over ~6h (${delta>0?"+":""}${fmt(delta,1)} hPa)`;
+ const end=Math.min(times.length,ix+period), chartTimes=times.slice(ix,end), pr=h.pressure_msl.slice(ix,end);
+ drawLine("pressureChart",pr,"#176b4d"," hPa",0,chartTimes);drawWeather(chartTimes,h.precipitation.slice(ix,end),h.cloud_cover.slice(ix,end));
+ const dateIndex=data.daily.time.indexOf($("date").value);const dIdx=dateIndex<0?0:dateIndex;
+ $("sunrise").textContent=data.daily.sunrise[dIdx]?.slice(11,16)||"—";$("sunset").textContent=data.daily.sunset[dIdx]?.slice(11,16)||"—";
+ const opts=times.map(t=>`<option value="${t}">${t.replace("T"," ")}</option>`).join("");$("hourSelect").innerHTML='<option value="current">Current hour</option>'+opts; if(requested!=="current"&&times.includes(requested))$("hourSelect").value=requested;
+ renderHourlyTable(selected);
+ renderOutlook({press,delta,cloud,rain24,temp,forecastRain:h.precipitation.slice(selected,Math.min(times.length,selected+24)).reduce((a,b)=>a+(Number(b)||0),0)});
+ renderSpeciesAdvice();
+ renderWhereToFish();
+ return p;
+}
+function renderHourlyTable(center){if(!wx)return;const h=wx.hourly,t=h.time;let start=Math.max(0,center-4),end=Math.min(t.length,center+9);let html="";for(let i=start;i<end;i++){let dp=h.pressure_msl[i]-h.pressure_msl[Math.max(0,i-6)];html+=`<tr${i===center?' style="background:#eaf5ee;font-weight:700"':''}><td>${t[i].replace("T"," ")}</td><td>${fmt(h.pressure_msl[i],1)} hPa</td><td>${dp>0?"+":""}${fmt(dp,1)} hPa</td><td>${fmt(h.cloud_cover[i],0)}%</td><td>${fmt(h.precipitation[i],1)} mm</td><td>${fmt(h.temperature_2m[i],1)}°C</td><td>${Number.isFinite(h.wind_speed_10m?.[i])?fmt(h.wind_speed_10m[i],0)+" km/h":"—"}</td><td>${compassDirection(h.wind_direction_10m?.[i])}</td><td>${Number.isFinite(h.wind_gusts_10m?.[i])?fmt(h.wind_gusts_10m[i],0)+" km/h":"—"}</td></tr>`}$("hourlyRows").innerHTML=html;$("selectedMoonHour").textContent=t[center]?.slice(11,16)||"—"}
+
+function renderOutlook(v){
+ let score=50, signals=[];
+ if(v.delta< -1.5){score+=8;signals.push("Pressure is falling noticeably; log whether this coincides with activity.")}
+ else if(v.delta>1.5){score-=3;signals.push("Pressure has risen noticeably over the recent hours.")}
+ else signals.push("Pressure is relatively steady over the recent hours.");
+ if(v.rain24>5){score+=5;signals.push("Recent rainfall is elevated; check the actual river level and clarity.")}
+ else signals.push("Recent modelled rainfall is modest; catchment response can lag.");
+ if(v.cloud>65){score+=2;signals.push("Cloud cover is high; treat this as a minor contextual factor only.")}
+ if(v.temp<7){signals.push("Cool air: measured water temperature would be more informative than this air reading.")}
+ if(v.forecastRain>8){signals.push("Forecast rain may change river height/colour; verify gauges before travelling.")}
+ score=Math.max(0,Math.min(100,score));$("scoreRing").style.setProperty("--score",score+"%");$("scoreNum").textContent=score;$("scoreTitle").textContent=score>=65?"Conditions worth watching":score<=40?"No clear positive signal":"Mixed / uncertain";
+ $("scoreExplain").textContent="Rule-based context score; not a probability of catching barbel.";
+ $("signals").innerHTML=signals.map(s=>`<li>${s}</li>`).join("");
+}
+async function loadRivers(p){
+ const box=$("riverReadings"),sel=$("riverMeasure");
+ box.innerHTML='<div class="kpi"><div class="name">Gauge search</div><div class="value" style="font-size:1rem">Searching nearby stations…</div></div>';
+ riverMeasures=[]; sel.innerHTML='<option value="">Searching for water-level gauges…</option>';
+ try{
+  let candidates=[];
+  // Prefer geospatial station discovery around the selected stretch, then use names as a fallback.
+  const nearbyUrl=`https://environment.data.gov.uk/flood-monitoring/id/stations?lat=${p.lat}&long=${p.lon}&dist=10&_view=full`;
+  try{const d=await getJSON(nearbyUrl);candidates.push(...(d.items||[]))}catch(e){}
+  if(candidates.length<3){
+   for(const q of p.search){try{const d=await getJSON("https://environment.data.gov.uk/flood-monitoring/id/stations?search="+encodeURIComponent(q)+"&_view=full");candidates.push(...(d.items||[]))}catch(e){}}
+  }
+  const seen=new Set();candidates=candidates.filter(s=>{const id=s.stationReference||s["@id"];if(!id||seen.has(id))return false;seen.add(id);return true});
+  // When coordinates exist, prioritise the nearest stations and avoid unrelated results from broad text searches.
+  const distance=(s)=>{const lat=Number(s.lat),lon=Number(s.long);if(!Number.isFinite(lat)||!Number.isFinite(lon))return Infinity;const rad=x=>x*Math.PI/180;const a=rad(lat-p.lat),b=rad(lon-p.lon);return 6371*2*Math.asin(Math.sqrt(Math.sin(a/2)**2+Math.cos(rad(p.lat))*Math.cos(rad(lat))*Math.sin(b/2)**2))};
+  candidates.sort((a,b)=>distance(a)-distance(b));
+  if(!candidates.length){box.innerHTML='<div class="kpi"><div class="name">River gauges</div><div class="value" style="font-size:1rem">No gauge found</div><div class="detail">The Environment Agency station search returned no stations. Try again later.</div></div>';sel.innerHTML='<option value="">No stations found</option>';return}
+  const cards=[];
+  for(const st of candidates.slice(0,12)){
+   const stationName=st.label||st.stationReference||"River gauge";
+   try{
+    const stationId=st.stationReference||(st["@id"]||"").split("/").filter(Boolean).pop();
+    if(!stationId)continue;
+    const md=await getJSON("https://environment.data.gov.uk/flood-monitoring/id/stations/"+encodeURIComponent(stationId)+"/measures");
+    const measures=md.items||[],useful=measures.filter(m=>["Water Level","Flow","Temperature"].includes(m.parameterName));
+    for(const m of useful.filter(x=>x.parameterName==="Water Level")){
+     const id=m["@id"]||m.notation;
+     if(id&&!riverMeasures.some(x=>x.id===id))riverMeasures.push({id,label:stationName+" — "+(m.qualifier||"Water level")+(m.unitName?" ("+m.unitName+")":""),unit:m.unitName||"m",station:stationName});
+    }
+    const parts=[];
+    for(const m of useful.slice(0,3)){
+     try{const endpoint=(m["@id"]||"").replace(/\/$/,"");if(!endpoint)continue;const rd=await getJSON(endpoint+"/readings?latest");const item=(rd.items||[])[0];if(item)parts.push({type:m.parameterName,val:item.value,unit:m.unitName,time:item.dateTime})}catch(e){}
+    }
+    if(parts.length)cards.push({name:stationName,parts,km:distance(st)});
+   }catch(e){}
+  }
+  // Populate the graph selector even if a station has measures but no current/latest reading.
+  sel.innerHTML=riverMeasures.length?riverMeasures.map((m,i)=>`<option value="${i}">${m.label}</option>`).join(""):'<option value="">No water-level measures found</option>';
+  if(cards.length){
+   box.innerHTML=cards.map(c=>`<div class="kpi"><div class="name">${c.name}${Number.isFinite(c.km)?` · about ${c.km.toFixed(1)} km away`:""}</div>${c.parts.map(x=>`<div style="font-weight:800;margin-top:6px">${x.type}: ${fmt(Number(x.val),2)} ${x.unit||""}</div><div class="detail">${x.time?new Date(x.time).toLocaleString():"Timestamp unavailable"}</div>`).join("")}</div>`).join("");
+  }else{
+   box.innerHTML='<div class="kpi"><div class="name">River gauges</div><div class="value" style="font-size:1rem">No recent readings</div><div class="detail">Stations were found, but the API did not return a latest reading. If a water-level measurement is listed below, try loading its history.</div></div>';
+  }
+  if(riverMeasures.length){await loadRiverHistory()}else{$("riverGraphStatus").textContent="Stations were searched, but no water-level measurements were found. Try another stretch or refresh later.";$ ("riverLevelChart").innerHTML='<text x="20" y="120">No water-level measurements found</text>';$ ("riverGraphStats").innerHTML=""}
+ }catch(e){box.innerHTML='<div class="kpi"><div class="name">River gauges</div><div class="value" style="font-size:1rem">Unavailable</div><div class="detail">The station API could not be reached. Check your connection and try again.</div></div>';sel.innerHTML='<option value="">Gauge search failed</option>';$("riverGraphStatus").textContent="Could not search the Environment Agency API: "+e.message}
+}
+async function loadRiverHistory(){
+ latestRiverTrend=null;
+ const idx=Number($("riverMeasure").value),m=riverMeasures[idx],svg=$("riverLevelChart"),stats=$("riverGraphStats");
+ if(!m){$("riverGraphStatus").textContent="No water-level gauge is available for this stretch. Try another stretch or refresh later.";svg.innerHTML='<text x="20" y="120">No suitable river-level measurement available</text>';stats.innerHTML="";return}
+ const days=Number($("riverRange").value)||3,now=new Date(),from=new Date(now.getTime()-days*86400000);
+ $("riverGraphStatus").textContent="Loading readings for "+m.label+"…";stats.innerHTML="";
+ try{
+  const start=from.toISOString().slice(0,10),end=now.toISOString().slice(0,10);
+  const data=await getJSON(m.id+"/readings?startdate="+start+"&enddate="+end+"&_sorted&_limit=10000");
+  let rows=(data.items||[]).filter(x=>Number.isFinite(Number(x.value))&&x.dateTime&&new Date(x.dateTime)>=from).sort((a,b)=>new Date(a.dateTime)-new Date(b.dateTime));
+  if(rows.length<2){$("riverGraphStatus").textContent="Only "+rows.length+" usable reading(s) returned. Try a longer range or another gauge.";svg.innerHTML='<text x="20" y="120">Not enough readings to draw a trend</text>';return}
+  // Thin very dense readings for a readable chart while preserving the first and last observations.
+  if(rows.length>240){const original=rows,step=(original.length-1)/239;rows=Array.from({length:240},(_,i)=>original[Math.round(i*step)]);}
+  const W=720,H=260,L=58,R=16,T=18,B=36,vals=rows.map(r=>Number(r.value));let min=Math.min(...vals),max=Math.max(...vals);if(max===min){const pad=Math.max(.01,Math.abs(max)*.01);min-=pad;max+=pad}const x=i=>L+i*(W-L-R)/(rows.length-1),y=v=>T+(max-v)*(H-T-B)/(max-min);
+  let out="";for(let j=0;j<5;j++){const yy=T+j*(H-T-B)/4,v=max-j*(max-min)/4;out+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#e0e8e3"/><text x="${L-8}" y="${yy+4}" text-anchor="end">${v.toFixed(3)}</text>`}
+  const pts=rows.map((r,i)=>`${x(i)},${y(Number(r.value))}`).join(" ");out+=`<polyline points="${pts}" fill="none" stroke="#176b4d" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>`;
+  [0,Math.floor((rows.length-1)/2),rows.length-1].forEach(i=>{const d=new Date(rows[i].dateTime);out+=`<text x="${x(i)}" y="${H-10}" text-anchor="${i===0?"start":i===rows.length-1?"end":"middle"}">${d.toLocaleDateString([], {day:"2-digit",month:"short"})} ${d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hour12:false})}</text>`});svg.innerHTML=out;
+  const first=vals[0],last=vals[vals.length-1],change=last-first,lo=rows.reduce((a,b)=>Number(a.value)<Number(b.value)?a:b),hi=rows.reduce((a,b)=>Number(a.value)>Number(b.value)?a:b);
+  latestRiverTrend={level:last,change,unit:m.unit,station:m.station};renderSpeciesAdvice();
+  stats.innerHTML=[["Latest level",fmt(last,3)+" "+m.unit],["Change over range",(change>0?"+":"")+fmt(change,3)+" "+m.unit],["Range low / high",fmt(Number(lo.value),3)+" / "+fmt(Number(hi.value),3)+" "+m.unit]].map(a=>`<div class="kpi"><div class="name">${a[0]}</div><div class="value" style="font-size:1.15rem">${a[1]}</div></div>`).join("");
+  $("riverGraphStatus").textContent=m.station+" · "+m.unit+" · "+rows.length+" readings from "+new Date(rows[0].dateTime).toLocaleString()+" to "+new Date(rows[rows.length-1].dateTime).toLocaleString()+". Source readings may be delayed.";
+ }catch(e){$("riverGraphStatus").textContent="Could not load history from this measurement. The API may be unavailable or the gauge may not publish a history for this period.";svg.innerHTML='<text x="20" y="120">River history unavailable</text>';stats.innerHTML=""}
+}
+function renderLog(){
+ const tbody=$("logRows");tbody.innerHTML="";
+ if(!log.length){tbody.innerHTML='<tr><td colspan="6">No sessions yet. Add catches and blanks to start analysis.</td></tr>';return}
+ log.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(e=>{
+ let result=e.outcome==="barbel"?`Barbel${e.weight?` · ${e.weight} lb`:""}`:e.outcome==="blank"?"Blank":e.outcome==="other"?"Other species":"Cancelled";
+ const tr=document.createElement("tr");
+ [((e.date||"Date unknown")+(e.time?" · "+e.time:"")),((e.stretch||"—")+(e.swim?" / "+e.swim:"")),result,((e.bait||"")+(e.notes?" — "+e.notes:""))].forEach(v=>{let td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+ const c=e.matchedConditions||{},w=c.weather||{},r=c.river||{},m=c.moon||{};const cond=c.matchedAt?`Pressure ${w.pressureStart!=null?fmt(w.pressureStart,0)+" hPa":"—"}; cloud ${w.cloud!=null?fmt(w.cloud,0)+"%":"—"}; rain ${w.rain!=null?fmt(w.rain,1)+" mm":"—"}; river ${r.level!=null?fmt(r.level,3)+" "+(r.unit||"m")+" ("+(r.station||"gauge")+")":"unavailable"}; moon ${m.phase||"—"}, ${m.illumination!=null?m.illumination+"% lit":"—"}`:"Not matched yet — run historical comparison";let ctd=document.createElement("td");ctd.textContent=cond;tr.appendChild(ctd);
+ let td=document.createElement("td"),b=document.createElement("button");b.textContent="Delete";b.className="secondary";b.onclick=()=>{log=log.filter(x=>x.id!==e.id);saveLog()};td.appendChild(b);tr.appendChild(td);tbody.appendChild(tr)
+ });
+}
+function renderAnalysis(){
+ let valid=log.filter(e=>e.outcome!=="cancelled"),caught=valid.filter(e=>e.outcome==="barbel"),blank=valid.filter(e=>e.outcome==="blank"),big=caught.reduce((m,e)=>Math.max(m,Number(e.weight)||0),0);
+ $("nSessions").textContent=valid.length;$("nBarbel").textContent=caught.length;$("nBlank").textContent=blank.length;$("biggest").textContent=big?fmt(big,2)+" lb":"—";
+ $("analysisSummary").textContent=valid.length<8?"Early days: log at least 8–10 comparable sessions, including blanks, before drawing conclusions. Keep session duration and stretch consistent where possible.":`Across ${valid.length} logged sessions, ${caught.length} included barbel and ${blank.length} were blank. Historical weather, river-gauge and lunar matches are saved per session when the comparison is run.`;
+}
+async function historicalRiverMatch(p, date, time) {
+ // Find a relevant Environment Agency station and look for a level reading nearest the session time.
+ try {
+  const queries=p.search||[]; let stations=[];
+  for(const q of queries){try{const x=await getJSON("https://environment.data.gov.uk/flood-monitoring/id/stations?search="+encodeURIComponent(q)+"&_view=full");stations.push(...(x.items||[]))}catch(e){}}
+  const seen=new Set(); stations=stations.filter(st=>{const id=st.stationReference||st["@id"];if(!id||seen.has(id))return false;seen.add(id);return true});
+  // Prefer station names which explicitly mention the stretch, then try other discovered stations.
+  const key=p.name.toLowerCase().split(" /")[0];stations.sort((a,b)=>Number((b.label||"").toLowerCase().includes(key))-Number((a.label||"").toLowerCase().includes(key)));
+  const target=new Date(`${date}T${time||"18:00"}:00+01:00`).getTime();
+  for(const st of stations.slice(0,8)){
+   const sid=st.stationReference||(st["@id"]||"").split("/").filter(Boolean).pop(); if(!sid)continue;
+   try{
+    const md=await getJSON(`https://environment.data.gov.uk/flood-monitoring/id/stations/${encodeURIComponent(sid)}/measures`);
+    const measures=(md.items||[]).filter(m=>String(m.parameterName||"").toLowerCase().includes("level") && (m.unitName||"").toLowerCase().includes("m"));
+    for(const m of measures.slice(0,2)){
+     const from=new Date(new Date(date+"T00:00:00Z").getTime()-86400000).toISOString();
+     const to=new Date(new Date(date+"T23:59:00Z").getTime()+86400000).toISOString();
+     const rr=await getJSON(`${m["@id"]}/readings?startdate=${encodeURIComponent(from)}&enddate=${encodeURIComponent(to)}&_sorted`);
+     const readings=(rr.items||[]).filter(r=>Number.isFinite(Number(r.value))&&r.dateTime);
+     if(!readings.length)continue;
+     readings.sort((a,b)=>Math.abs(new Date(a.dateTime).getTime()-target)-Math.abs(new Date(b.dateTime).getTime()-target));
+     const best=readings[0], hours=Math.abs(new Date(best.dateTime).getTime()-target)/3600000;
+     // Compare to the closest earlier reading up to 24h before the selected reading.
+     const prior=readings.filter(r=>new Date(r.dateTime).getTime()<new Date(best.dateTime).getTime()&&new Date(best.dateTime).getTime()-new Date(r.dateTime).getTime()<=86400000).sort((a,b)=>new Date(b.dateTime)-new Date(a.dateTime))[0];
+     return {station:st.label||sid, level:Number(best.value),unit:m.unitName||"m",time:best.dateTime,hoursAway:hours,change:prior?Number(best.value)-Number(prior.value):null};
+    }
+   }catch(e){}
+  }
+ }catch(e){}
+ return null;
+}
+async function runHistoricalComparison(){
+ const dated=log.filter(e=>e.date&&e.date.match(/^\d{4}-\d{2}-\d{2}$/)&&e.outcome!=="cancelled");const body=$("historyRows");if(!dated.length){$("historyStatus").textContent="No dated fishing sessions to compare yet.";return}
+ $("runHistory").disabled=true;let results=[];$("historyStatus").textContent=`Retrieving historical weather, river gauge readings and lunar state for ${dated.length} session(s).`;
+ try {
+ for(let n=0;n<dated.length;n++){const e=dated[n];try{
+  const stretch=String(e.stretch||"").toLowerCase();const key=stretch.includes("iford")?"iford":stretch.includes("lower")?"lower":"throop";const p=places[key];const duration=Math.max(1,Math.min(24,Number(e.duration)||4));const start=e.time||"18:00";const startHour=Number(start.split(":")[0])||18;const prev=new Date(e.date+"T12:00:00Z");prev.setUTCDate(prev.getUTCDate()-1);const startDate=prev.toISOString().slice(0,10);
+  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lon}&start_date=${startDate}&end_date=${e.date}&hourly=temperature_2m,pressure_msl,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Europe%2FLondon`;
+  const d=await getJSON(url),h=d.hourly;if(!h||!h.time?.length)throw new Error("No archive weather data");let idx=h.time.findIndex(t=>t.startsWith(e.date+"T")&&Number(t.slice(11,13))>=startHour);if(idx<0)throw new Error("No hourly data for session time");let end=Math.min(h.time.length,idx+Math.ceil(duration));let pr=h.pressure_msl.slice(idx,end).filter(Number.isFinite),cl=h.cloud_cover.slice(idx,end).filter(Number.isFinite),ra=h.precipitation.slice(idx,end).filter(Number.isFinite),te=h.temperature_2m.slice(idx,end).filter(Number.isFinite),ws=(h.wind_speed_10m||[]).slice(idx,end).filter(Number.isFinite),wd=(h.wind_direction_10m||[]).slice(idx,end).filter(Number.isFinite),wg=(h.wind_gusts_10m||[]).slice(idx,end).filter(Number.isFinite);let preIndex=Math.max(0,idx-6),pdelta=Number.isFinite(h.pressure_msl[idx])&&Number.isFinite(h.pressure_msl[preIndex])?h.pressure_msl[idx]-h.pressure_msl[preIndex]:null;let preRain=h.precipitation.slice(Math.max(0,idx-24),idx).filter(Number.isFinite).reduce((a,b)=>a+b,0);
+  const moon=moonInfo(e.date); const river=await historicalRiverMatch(p,e.date,start);
+  const conditions={matchedAt:new Date().toISOString(),stretch:p.name,weather:{pressureStart:Number.isFinite(h.pressure_msl[idx])?h.pressure_msl[idx]:null,pressureDelta6h:pdelta,cloud:cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null,rain:ra.length?ra.reduce((a,b)=>a+b,0):null,preRain,temp:te.length?te.reduce((a,b)=>a+b,0)/te.length:null,windSpeed:ws.length?ws.reduce((a,b)=>a+b,0)/ws.length:null,windDirection:wd.length?wd[0]:null,windGust:wg.length?Math.max(...wg):null,hours:pr.length},river,moon:{phase:moon.name,illumination:Math.round(moon.frac*100),ageDays:Number(moon.age.toFixed(2))}};
+  // Persist matched metadata with each historical session so it appears in the catch record and CSV.
+  const li=log.findIndex(x=>x.id===e.id);if(li>=0)log[li]={...log[li],matchedConditions:conditions};
+  results.push({...e,conditions,weather:conditions.weather,river,moon:conditions.moon});
+ }catch(err){results.push({...e,weather:null,river:null,moon:moonInfo(e.date),error:err.message})}$("historyStatus").textContent=`Processed ${n+1} of ${dated.length} sessions…`;}
+ saveLog();
+ body.innerHTML=results.map(e=>{const w=e.weather,r=e.river,m=e.moon;const result=e.outcome==="barbel"?`Barbel${e.weight?" · "+e.weight+" lb":""}`:e.outcome==="blank"?"Blank":"Other species";const level=r?`${fmt(r.level,3)} ${r.unit||"m"}<br><small>${r.station}${r.hoursAway>6?` · ${fmt(r.hoursAway,1)}h from session time`:""}</small>`:"Unavailable";const trend=r&&r.change!=null?`${r.change>0?"+":""}${fmt(r.change,3)} ${r.unit||"m"}`:"Unavailable";const moonText=m?`${m.phase}<br><small>${m.illumination??Math.round(m.frac*100)}% lit · ${m.ageDays??fmt(m.age,1)} days</small>`:"Unavailable";return `<tr><td>${e.date}${e.time?" · "+e.time:""}<br><small>${e.stretch||"Unknown stretch"}</small></td><td>${result}</td><td>${w&&w.pressureDelta6h!=null?(w.pressureDelta6h>0?"+":"")+fmt(w.pressureDelta6h,1)+" hPa":"Unavailable"}</td><td>${w&&w.cloud!=null?fmt(w.cloud,0)+"%":"Unavailable"}</td><td>${w&&w.rain!=null?fmt(w.rain,1)+" mm":"Unavailable"}</td><td>${w&&w.preRain!=null?fmt(w.preRain,1)+" mm":"Unavailable"}</td><td>${w&&w.temp!=null?fmt(w.temp,1)+"°C":"Unavailable"}</td><td>${level}</td><td>${trend}</td><td>${moonText}</td></tr>`}).join("");
+ const good=results.filter(e=>e.weather),catches=good.filter(e=>e.outcome==="barbel"),blanks=good.filter(e=>e.outcome==="blank");const avg=(arr,k)=>{let a=arr.map(e=>e.weather[k]).filter(Number.isFinite);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+ let summary=`Historical weather matched for ${good.length} of ${dated.length} dated sessions. River height matched for ${results.filter(e=>e.river).length} sessions. Each row includes lunar phase, illumination and lunar age. River height uses the nearest available Environment Agency reading; the reading timestamp and distance from session time are shown, and change is against the closest earlier reading available within 24 hours.`;
+ if(catches.length&&blanks.length){summary+=` Catches (${catches.length}): mean 6-hour pressure change ${fmt(avg(catches,"pressureDelta6h"),1)} hPa, cloud ${fmt(avg(catches,"cloud"),0)}%, session rain ${fmt(avg(catches,"rain"),1)} mm, air temperature ${fmt(avg(catches,"temp"),1)}°C. Blanks (${blanks.length}): mean 6-hour pressure change ${fmt(avg(blanks,"pressureDelta6h"),1)} hPa, cloud ${fmt(avg(blanks,"cloud"),0)}%, session rain ${fmt(avg(blanks,"rain"),1)} mm, air temperature ${fmt(avg(blanks,"temp"),1)}°C. Descriptive only; small samples cannot establish causation.`}else summary+=" Add both successful and blank sessions to compare outcomes. The current known-catch records are too few for reliable catch-vs-blank conclusions.";
+ $("comparisonSummary").textContent=summary;$("historyStatus").textContent="Historical comparison complete. Retrieved conditions have been saved to the session records. Missing source data are marked unavailable, not estimated.";
+ } finally {$("runHistory").disabled=false;}
+}
+function showTab(id){["logPanel","addPanel","analysisPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id))}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+$("stretch").addEventListener("change",()=>{$("placeLabel").textContent=places[$("stretch").value].name+" · approximate weather grid";updateStretchMap();renderMoon();renderWhereToFish()});
+$("date").addEventListener("change",renderMoon);
+$("hourSelect").addEventListener("change",()=>{renderSpeciesAdvice();renderWhereToFish();});
+$("hourSelect").addEventListener("change",()=>{if(wx){const i=wx.hourly.time.indexOf($("hourSelect").value);if(i>=0){renderHourlyTable(i);const h=wx.hourly;const delta=h.pressure_msl[i]-h.pressure_msl[Math.max(0,i-6)];$("pressure").textContent=fmt(h.pressure_msl[i],0)+" hPa";$("cloud").textContent=fmt(h.cloud_cover[i],0)+"%";$("temp").textContent=fmt(h.temperature_2m[i],1)+"°C";$("windSpeed").textContent=Number.isFinite(h.wind_speed_10m?.[i])?fmt(h.wind_speed_10m[i],0)+" km/h":"—";$("windGust").textContent="Gusts "+(Number.isFinite(h.wind_gusts_10m?.[i])?fmt(h.wind_gusts_10m[i],0)+" km/h":"—");$("windDirection").textContent=compassDirection(h.wind_direction_10m?.[i]);$("windArrow").style.transform="rotate("+(Number.isFinite(h.wind_direction_10m?.[i])?(Number(h.wind_direction_10m[i])+180)%360:180)+"deg)";$("windDirectionDetail").textContent=Number.isFinite(h.wind_direction_10m?.[i])?"From "+compassDirection(h.wind_direction_10m[i]).split(" ")[0]+" · arrow shows wind travelling toward "+compassDirection((Number(h.wind_direction_10m[i])+180)%360).split(" ")[0]:"Direction unavailable";$("pressureTrend").textContent=(delta>0.7?"Rising ":delta<-.7?"Falling ":"Steady ")+`over ~6h (${delta>0?"+":""}${fmt(delta,1)} hPa)`;renderWhereToFish()}}});
+$("runHistory").addEventListener("click",runHistoricalComparison);
+$("loadRiverHistory").addEventListener("click",loadRiverHistory);
+$("riverMeasure").addEventListener("change",loadRiverHistory);
+$("riverRange").addEventListener("change",loadRiverHistory);
+$("refresh").addEventListener("click",async()=>{
+ $("refresh").disabled=true;setStatus("Loading weather forecast and searching Environment Agency gauges…");
+ try{const p=await loadWeather();await loadRivers(p);setStatus("Updated "+new Date().toLocaleString()+". Weather is modelled; river values show the gauge and timestamp returned by the source.");}
+ catch(e){setStatus("Weather data could not be loaded: "+e.message+". Check connection and try again.");}
+ finally{$("refresh").disabled=false}
+});
+$("sessionForm").addEventListener("submit",e=>{
+ e.preventDefault();const outcome=$("sOutcome").value;
+ log.push({id:"s"+Date.now(),date:$("sDate").value,time:$("sTime").value,stretch:$("sStretch").value,swim:$("sSwim").value,outcome,weight:$("sWeight").value?Number($("sWeight").value):"",duration:$("sDuration").value,bait:$("sBait").value,water:$("sWater").value,notes:$("sNotes").value});
+ saveLog();e.target.reset();$("sDate").value=dateToday();showTab("logPanel");
+});
+$("cancelAdd").onclick=()=>showTab("logPanel");
+$("addExample").onclick=()=>{const known=new Set(log.map(x=>x.id));seed.forEach(x=>{if(!known.has(x.id))log.push({...x})});saveLog()};
+$("clearLog").onclick=()=>{if(confirm("Delete every locally stored session? Export a CSV backup first if you need one.")){log=[];saveLog()}};
+$("export").onclick=()=>{
+ const cols=["date","time","stretch","swim","outcome","weight","duration","bait","water","notes","matched_weather_pressure_hpa","matched_pressure_change_6h_hpa","matched_cloud_pct","matched_session_rain_mm","matched_rain_previous_24h_mm","matched_air_temp_c","matched_river_level","matched_river_level_unit","matched_river_station","matched_river_reading_time","matched_river_change","matched_lunar_phase","matched_lunar_illumination_pct","matched_lunar_age_days"];
+ const esc=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+ const value=(e,c)=>{const m=e.matchedConditions||{},w=m.weather||{},r=m.river||{},l=m.moon||{};const map={matched_weather_pressure_hpa:w.pressureStart,matched_pressure_change_6h_hpa:w.pressureDelta6h,matched_cloud_pct:w.cloud,matched_session_rain_mm:w.rain,matched_rain_previous_24h_mm:w.preRain,matched_air_temp_c:w.temp,matched_river_level:r.level,matched_river_level_unit:r.unit,matched_river_station:r.station,matched_river_reading_time:r.time,matched_river_change:r.change,matched_lunar_phase:l.phase,matched_lunar_illumination_pct:l.illumination,matched_lunar_age_days:l.ageDays};return c in map?map[c]:e[c]};
+ const csv=[cols.join(","),...log.map(e=>cols.map(c=>esc(value(e,c))).join(","))].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="dorset-stour-barbel-log.csv";a.click();URL.revokeObjectURL(a.href);
+};
+makeCardsCollapsible();updateStretchMap();renderMoon();renderLog();renderAnalysis();
+</script>
+</body></html>
