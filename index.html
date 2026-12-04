@@ -448,7 +448,7 @@ async function loadRiverHistory(){
   latestRiverTrend={level:last,change,unit:m.unit,station:m.station};renderSpeciesAdvice();
   stats.innerHTML=[["Latest level",fmt(last,3)+" "+m.unit],["Change over range",(change>0?"+":"")+fmt(change,3)+" "+m.unit],["Range low / high",fmt(Number(lo.value),3)+" / "+fmt(Number(hi.value),3)+" "+m.unit]].map(a=>`<div class="kpi"><div class="name">${a[0]}</div><div class="value" style="font-size:1.15rem">${a[1]}</div></div>`).join("");
   $("riverGraphStatus").textContent=m.station+" · "+m.unit+" · "+rows.length+" readings from "+new Date(rows[0].dateTime).toLocaleString()+" to "+new Date(rows[rows.length-1].dateTime).toLocaleString()+". Source readings may be delayed.";
- }catch(e){$("riverGraphStatus").textContent="Could not load history from this measurement. The API may be unavailable or the gauge may not publish a history for this period.";svg.innerHTML='<text x="20" y="120">River history unavailable</text>';stats.innerHTML=""}
+ }catch(e){$("riverGraphStatus").textContent="River history request failed: "+(e?.message||String(e))+" · Measurement: "+m.id;svg.innerHTML='<text x="20" y="120">River history unavailable</text>';stats.innerHTML=""}
 }
 function renderLog(){
  const tbody=$("logRows");tbody.innerHTML="";
