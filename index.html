@@ -406,13 +406,16 @@ async function loadRivers(p){
     if(!stationId)continue;
     const md=await getJSON("https://environment.data.gov.uk/flood-monitoring/id/stations/"+encodeURIComponent(stationId)+"/measures");
     const measures=md.items||[],useful=measures.filter(m=>["Water Level","Flow","Temperature"].includes(m.parameterName));
-    for(const m of useful.filter(x=>x.parameterName==="Water Level")){
-     const id=m["@id"]||m.notation;
-     if(id&&!riverMeasures.some(x=>x.id===id))riverMeasures.push({id,label:stationName+" — "+(m.qualifier||"Water level")+(m.unitName?" ("+m.unitName+")":""),unit:m.unitName||"m",station:stationName});
-    }
     const parts=[];
-    for(const m of useful.slice(0,3)){
-     try{const endpoint=(m["@id"]||"").replace(/\/$/,"");if(!endpoint)continue;const rd=await getJSON(endpoint+"/readings?latest");const item=(rd.items||[])[0];if(item)parts.push({type:m.parameterName,val:item.value,unit:m.unitName,time:item.dateTime})}catch(e){}
+    for(const m of useful){
+     try{
+      const endpoint=(m["@id"]||"").replace(/\/$/,"");if(!endpoint)continue;
+      const rd=await getJSON(endpoint+"/readings?latest");const item=(rd.items||[])[0];
+      if(item){
+       parts.push({type:m.parameterName,val:item.value,unit:m.unitName,time:item.dateTime});
+       if(m.parameterName==="Water Level"&&!riverMeasures.some(x=>x.id===endpoint))riverMeasures.push({id:endpoint,label:stationName+" — "+(m.qualifier||"Water level")+(m.unitName?" ("+m.unitName+")":""),unit:m.unitName||"m",station:stationName});
+      }
+     }catch(e){}
     }
     if(parts.length)cards.push({name:stationName,parts,km:distance(st)});
    }catch(e){}
