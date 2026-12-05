@@ -435,9 +435,12 @@ async function loadRiverHistory(){
  $("riverGraphStatus").textContent="Loading readings for "+m.label+"…";stats.innerHTML="";
  try{
   const start=from.toISOString().slice(0,10),end=now.toISOString().slice(0,10);
-  const data=await getJSON(m.id+"/readings?startdate="+start+"&enddate="+end+"&_sorted&_limit=10000");
-  let rows=(data.items||[]).filter(x=>Number.isFinite(Number(x.value))&&x.dateTime&&new Date(x.dateTime)>=from).sort((a,b)=>new Date(a.dateTime)-new Date(b.dateTime));
-  if(rows.length<2){$("riverGraphStatus").textContent="Only "+rows.length+" usable reading(s) returned. Try a longer range or another gauge.";svg.innerHTML='<text x="20" y="120">Not enough readings to draw a trend</text>';return}
+  let data=await getJSON(m.id+"/readings?startdate="+start+"&enddate="+end+"&_sorted&_limit=10000");
+  let raw=data.items||[];
+  let rows=raw.filter(x=>Number.isFinite(Number(x.value))&&x.dateTime&&new Date(x.dateTime)>=from).sort((a,b)=>new Date(a.dateTime)-new Date(b.dateTime));
+  // Some EA measures return sparse/empty date-filtered results; retry the latest archive window and filter locally.
+  if(rows.length<2){data=await getJSON(m.id+"/readings?_sorted&_limit=10000");raw=data.items||[];rows=raw.filter(x=>Number.isFinite(Number(x.value))&&x.dateTime&&new Date(x.dateTime)>=from).sort((a,b)=>new Date(a.dateTime)-new Date(b.dateTime));}
+  if(rows.length<2){const sample=raw.slice(0,3).map(x=>({dateTime:x.dateTime,value:x.value}));$("riverGraphStatus").textContent="Only "+rows.length+" usable reading(s) in the last "+days+" day(s). API returned "+raw.length+" item(s). Sample: "+JSON.stringify(sample);svg.innerHTML='<text x="20" y="120">Not enough readings to draw a trend</text>';return}
   // Thin very dense readings for a readable chart while preserving the first and last observations.
   if(rows.length>240){const original=rows,step=(original.length-1)/239;rows=Array.from({length:240},(_,i)=>original[Math.round(i*step)]);}
   const W=720,H=260,L=58,R=16,T=18,B=36,vals=rows.map(r=>Number(r.value));let min=Math.min(...vals),max=Math.max(...vals);if(max===min){const pad=Math.max(.01,Math.abs(max)*.01);min-=pad;max+=pad}const x=i=>L+i*(W-L-R)/(rows.length-1),y=v=>T+(max-v)*(H-T-B)/(max-min);
