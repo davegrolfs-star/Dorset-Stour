@@ -406,15 +406,23 @@ async function loadRivers(p){
     if(!stationId)continue;
     const md=await getJSON("https://environment.data.gov.uk/flood-monitoring/id/stations/"+encodeURIComponent(stationId)+"/measures");
     const measures=md.items||[],useful=measures.filter(m=>["Water Level","Flow","Temperature"].includes(m.parameterName));
+    const levelMeasures=useful.filter(m=>m.parameterName==="Water Level");
+    // Add discovered measures immediately so the selector does not remain stuck while latest readings load.
+    for(const m of levelMeasures){
+     const endpoint=(m["@id"]||"").replace(/\/$/,"");
+     if(endpoint&&!riverMeasures.some(x=>x.id===endpoint)){
+      riverMeasures.push({id:endpoint,label:stationName+" — "+(m.qualifier||"Water level")+(m.unitName?" ("+m.unitName+")":""),unit:m.unitName||"m",station:stationName});
+      sel.innerHTML=riverMeasures.map((x,i)=>`<option value="${i}">${x.label}</option>`).join("");
+      $("riverGraphStatus").textContent="Found "+riverMeasures.length+" water-level measurement(s); checking latest readings…";
+     }
+    }
     const parts=[];
-    for(const m of useful){
+    // Check only water level measures here; querying flow and temperature serially made discovery unnecessarily slow.
+    for(const m of levelMeasures){
      try{
       const endpoint=(m["@id"]||"").replace(/\/$/,"");if(!endpoint)continue;
       const rd=await getJSON(endpoint+"/readings?latest");const item=(rd.items||[])[0];
-      if(item){
-       parts.push({type:m.parameterName,val:item.value,unit:m.unitName,time:item.dateTime});
-       if(m.parameterName==="Water Level"&&!riverMeasures.some(x=>x.id===endpoint))riverMeasures.push({id:endpoint,label:stationName+" — "+(m.qualifier||"Water level")+(m.unitName?" ("+m.unitName+")":""),unit:m.unitName||"m",station:stationName});
-      }
+      if(item)parts.push({type:m.parameterName,val:item.value,unit:m.unitName,time:item.dateTime});
      }catch(e){}
     }
     if(parts.length)cards.push({name:stationName,parts,km:distance(st)});
